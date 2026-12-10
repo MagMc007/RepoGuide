@@ -248,7 +248,7 @@ class GitHubService:
                 client,
                 reference.owner,
                 reference.name,
-                "main",
+                "main", # only fetch the main branch
             )
 
             semaphore = asyncio.Semaphore(
