@@ -17,11 +17,9 @@ async def main():
 
     # Step 2: Normalize into LangChain documents
     documents = document_service.process_repository(repository)
-    print("============================================================")
-    
-    print(documents)
-
-    print("============================================================")
+    # print("============================================================")
+    # print(documents)
+    # print("============================================================")
 
 
     # Step 3: Split documents
@@ -31,11 +29,9 @@ async def main():
     )
 
     chunks = splitter.split_documents(documents)
-    print("###############################################################")
-        
-    print(chunks)
-    
-    print("###############################################################")
+    # print("###############################################################")
+    # print(chunks)
+    # print("###############################################################")
     
 
     print("Original documents:", len(documents))
