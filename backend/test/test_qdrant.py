@@ -41,7 +41,17 @@ async def main():
             limit=2,
         )
 
-        
+        print("\nSearch results:")
+
+        for document, score in results:
+            print("\nContent:", document.page_content)
+            print("Source:", document.metadata["source"])
+            print("Score:", score)
+
+        assert len(results) > 0
+        assert results[0][0].metadata["repository"] == test_repository
+
+        print("\nQdrant tests passed!")
 
     finally:
         # await vector_store.delete_repository(test_repository)
