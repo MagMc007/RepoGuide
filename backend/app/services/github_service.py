@@ -248,7 +248,7 @@ class GitHubService:
                 client,
                 reference.owner,
                 reference.name,
-                "main",
+                repository.default_branch, # keep it to default branch
             )
 
             semaphore = asyncio.Semaphore(
