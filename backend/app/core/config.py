@@ -9,6 +9,9 @@ class Settings(BaseSettings):
     qdrant_url: str
     qdrant_api_key: str
 
+    openrouter_api_key: str
+    openrouter_model: str = "meta/muse-ember-1.1:free"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
