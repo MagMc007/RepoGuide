@@ -1,8 +1,8 @@
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.documents import Document
 
 from app.core.config import settings
-from langchain_core.documents import Document
 
 
 class AnswerGenerator:
