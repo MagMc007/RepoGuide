@@ -6,6 +6,7 @@ from qdrant_client.models import (
     Distance,
     VectorParams,
     PointStruct,
+    PayloadSchemaType,
     Filter,
     FieldCondition,
     MatchValue,
@@ -43,6 +44,14 @@ class QdrantService:
                     distance=Distance.COSINE,
                 ),
             )
+
+        # indexing based on the repository name
+        await self.client.create_payload_index(
+            collection_name=self.COLLECTION_NAME,
+            field_name="repository",
+            field_schema=PayloadSchemaType.KEYWORD,
+            wait=True
+        )
 
             
     """ adds embeddings into the cluster collection """
@@ -92,6 +101,57 @@ class QdrantService:
             points=points,
             wait=True,
         )
+
+    """ searches for a closest matching vector for query - uses cosine similarity """
+    async def search(
+        self,
+        query: str,
+        limit: int,
+        repository: str | None = None,
+        score_threshold: float | None = None
+    ) -> list[tuple[Document, float]]:
+
+        query_vector = self.embedding_service.embed_query(query)
+
+        query_filter = None
+
+        if repository:
+            query_filter = Filter(
+                must=[
+                    FieldCondition(
+                        key="repository",
+                        match=MatchValue(value=repository),
+                    )
+                ]
+            )
+
+        results = await self.client.query_points(
+            collection_name=self.COLLECTION_NAME,
+            query=query_vector,
+            query_filter=query_filter,
+            limit=limit,
+            score_threshold=score_threshold,
+            with_payload=True,
+        )
+
+        documents = []
+
+        for point in results.points:
+            payload = point.payload or {}
+
+            page_content = payload.pop("page_content", "")
+
+            documents.append(
+                (
+                    Document(
+                        page_content=page_content,
+                        metadata=payload,
+                    ),
+                    point.score,
+                )
+            )
+
+        return documents
 
     
     """ deletes all points in a repository """

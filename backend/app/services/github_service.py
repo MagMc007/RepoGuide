@@ -136,11 +136,26 @@ class GitHubService:
             )
 
         return [
-            item
-            for item in tree_data["tree"]
-            if item["type"] == "blob"
-            and item["path"].lower().endswith((".md", ".mdx"))
-        ]
+        item
+        for item in tree_data["tree"]
+        if item["type"] == "blob"
+        and item["path"].lower().endswith((
+            ".md",
+            ".mdx",
+            ".py",
+            ".js",
+            ".jsx",
+            ".ts",
+            ".tsx",
+            ".go",
+            ".json",
+            ".yaml",
+            ".yml",
+            ".toml",
+            ".txt",
+        ))
+        and not item["path"].lower().endswith(("-lock.json", ".lock"))
+]
 
     async def fetch_file(
         self,
