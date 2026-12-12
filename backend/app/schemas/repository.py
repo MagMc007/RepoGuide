@@ -1,4 +1,4 @@
-from pydantic import BaseModel, HttpUrl
+from pydantic import BaseModel, HttpUrl, Field
 
 
 class RepositoryReference(BaseModel):
@@ -43,3 +43,14 @@ class RepositoryContent(BaseModel):
     files: list[RepositoryFile]
     issues: list[RepositoryIssue]
 
+
+class RepositoryIngestRequest(BaseModel):
+    url: HttpUrl
+
+
+class RepositoryIngestResponse(BaseModel):
+    repository: str
+    status: str
+    files_processed: int
+    issues_processed: int
+    chunks_created: int
