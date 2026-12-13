@@ -293,6 +293,26 @@
   .rg-dots i {
     animation: none;
   }
+  .rg-emoji-think {
+    animation: none;
+  }
+}
+
+/* Smooth left-right thinking motion for home page emoji */
+.rg-emoji-think {
+  animation: rg-think-sway 4.8s ease-in-out infinite;
+  transform-origin: center 65%;
+  will-change: transform;
+}
+
+@keyframes rg-think-sway {
+  0%,
+  100% {
+    transform: perspective(900px) rotateY(-12deg) rotate(-3deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(900px) rotateY(12deg) rotate(3deg) translateY(-5px);
+  }
 }
 
 /* Markdown rendering inside assistant messages */

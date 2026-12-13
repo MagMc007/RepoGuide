@@ -96,7 +96,14 @@ export function RepositoryInput() {
   return (
     <section className="flex-1 min-h-0 flex flex-col overflow-y-auto">
       <div className="m-auto w-full max-w-[660px] p-6 sm:p-8 text-center">
-        <div className="orb" />
+        <div className="mx-auto mb-7 size-[180px] sm:size-[224px] flex items-center justify-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/thinking-emoji.png"
+            alt="Thinking RepoGuide mascot"
+            className="w-full h-full object-contain select-none pointer-events-none rg-emoji-think drop-shadow-[0_18px_38px_rgba(255,190,40,0.22)]"
+          />
+        </div>
 
         <h1 className="text-[26px] sm:text-[34px] leading-[1.2] font-bold tracking-[-0.015em] mb-3 text-[#f2f5f8]">
           Which repo do you want to explore?

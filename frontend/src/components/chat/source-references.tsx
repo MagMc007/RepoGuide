@@ -29,6 +29,7 @@ export function SourceReferences({ sources }: SourceReferencesProps) {
               />
             }
           >
+            <span className="text-[#1d9bd8] font-semibold">[{source.id}]</span>
             <span>{source.file}</span>
             <ExternalLink className="size-3 opacity-70" />
           </TooltipTrigger>

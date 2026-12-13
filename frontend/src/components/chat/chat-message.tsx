@@ -1,10 +1,56 @@
 "use client";
 
-import { useRef, useState, type ComponentPropsWithoutRef } from "react";
+import { useMemo, useRef, useState, type ComponentPropsWithoutRef } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import type { ChatMessage as ChatMessageType } from "@/features/chat/chat-types";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import type {
+  ChatMessage as ChatMessageType,
+  SourceReference,
+} from "@/features/chat/chat-types";
 import { SourceReferences } from "./source-references";
+
+const CITE_PREFIX = "#rg-cite-";
+
+function linkifyCitations(
+  markdown: string,
+  sourceMap: Map<number, SourceReference>
+): string {
+  if (sourceMap.size === 0) return markdown;
+
+  // Preserve fenced code blocks and inline code spans untouched
+  const segments = markdown.split(/(```[\s\S]*?```|`[^`]+`)/g);
+
+  return segments
+    .map((segment, index) => {
+      if (index % 2 === 1) return segment;
+
+      return segment.replace(
+        /\[(\d+(?:\s*,\s*\d+)*)\](?!\()/g,
+        (full, idsText: string) => {
+          const ids = idsText
+            .split(",")
+            .map((part) => Number(part.trim()))
+            .filter((id) => !Number.isNaN(id));
+
+          if (!ids.some((id) => sourceMap.has(id))) {
+            return full;
+          }
+
+          return ids
+            .map((id) =>
+              sourceMap.has(id) ? `[[${id}]](${CITE_PREFIX}${id})` : `[${id}]`
+            )
+            .join(" ");
+        }
+      );
+    })
+    .join("");
+}
 
 function CodeBlock({ children, ...props }: ComponentPropsWithoutRef<"pre">) {
   const preRef = useRef<HTMLPreElement>(null);
@@ -43,6 +89,19 @@ interface ChatMessageProps {
 }
 
 export function ChatMessage({ message }: ChatMessageProps) {
+  const sourceMap = useMemo(() => {
+    const map = new Map<number, SourceReference>();
+    for (const source of message.sources ?? []) {
+      map.set(source.id, source);
+    }
+    return map;
+  }, [message.sources]);
+
+  const processedContent = useMemo(
+    () => linkifyCitations(message.content, sourceMap),
+    [message.content, sourceMap]
+  );
+
   if (message.role === "user") {
     return (
       <div className="flex justify-end my-[18px]">
@@ -65,14 +124,47 @@ export function ChatMessage({ message }: ChatMessageProps) {
               remarkPlugins={[remarkGfm]}
               components={{
                 pre: CodeBlock,
-                a: ({ children, ...props }) => (
-                  <a {...props} target="_blank" rel="noopener noreferrer">
-                    {children}
-                  </a>
-                ),
+                a: ({ href, children, ...props }) => {
+                  if (href?.startsWith(CITE_PREFIX)) {
+                    const id = Number(href.slice(CITE_PREFIX.length));
+                    const source = sourceMap.get(id);
+                    if (source?.url) {
+                      return (
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <a
+                                href={source.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center px-1.5 py-0.5 mx-0.5 rounded-md font-mono text-[11px] font-medium !text-[#9cc7de] bg-[#1d9bd8]/15 border border-[#1d9bd8]/30 hover:border-[#1d9bd8]/70 hover:bg-[#1d9bd8]/25 !no-underline align-baseline transition-colors"
+                              />
+                            }
+                          >
+                            {children}
+                          </TooltipTrigger>
+                          <TooltipContent>
+                            {source.file} · {Math.round(source.score * 100)}%
+                          </TooltipContent>
+                        </Tooltip>
+                      );
+                    }
+                  }
+
+                  return (
+                    <a
+                      href={href}
+                      {...props}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {children}
+                    </a>
+                  );
+                },
               }}
             >
-              {message.content}
+              {processedContent}
             </ReactMarkdown>
           </div>
         )}
@@ -81,4 +173,3 @@ export function ChatMessage({ message }: ChatMessageProps) {
     </div>
   );
 }
-
