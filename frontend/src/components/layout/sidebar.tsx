@@ -58,7 +58,7 @@ export function Sidebar() {
   return (
     <nav
       aria-label="Main"
-      className="w-[56px] sm:w-[76px] flex-none flex flex-col items-center py-4 sm:py-[22px] gap-3.5 border-r border-white/8"
+      className="w-[56px] sm:w-[84px] flex-none flex flex-col items-center py-4 sm:py-6 gap-3.5 border-r border-white/8"
     >
       <div className="font-bold tracking-[0.02em] text-[15px] mb-2 select-none text-[#f2f5f8]">
         RG

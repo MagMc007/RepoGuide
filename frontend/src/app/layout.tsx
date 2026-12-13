@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`dark ${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="rg-backdrop h-full flex items-center justify-center sm:p-5">
+      <body className="rg-backdrop h-full flex items-center justify-center sm:p-3">
         <StoreProvider>
           <TooltipProvider>{children}</TooltipProvider>
         </StoreProvider>
