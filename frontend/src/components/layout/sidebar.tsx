@@ -1,6 +1,7 @@
 "use client";
 
 import { MessageSquare, Plus } from "lucide-react";
+import { brandFont } from "@/lib/brand-font";
 import {
   Tooltip,
   TooltipContent,
@@ -60,8 +61,12 @@ export function Sidebar() {
       aria-label="Main"
       className="w-[56px] sm:w-[84px] flex-none flex flex-col items-center py-4 sm:py-6 gap-3.5 border-r border-white/8"
     >
-      <div className="font-bold tracking-[0.02em] text-[15px] mb-2 select-none text-[#f2f5f8]">
-        RG
+      <div
+        className={`${brandFont.className} text-[17px] leading-none mb-2 select-none whitespace-nowrap`}
+        aria-label="RepoGuide"
+      >
+        <span className="text-white">R</span>
+        <span className="text-[#1a7bf0]">G</span>
       </div>
 
       <Tooltip>

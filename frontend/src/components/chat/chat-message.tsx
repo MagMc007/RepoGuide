@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState, type ComponentPropsWithoutRef } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { ThinkingEmoji } from "@/components/ui/thinking-emoji";
 import {
   Tooltip,
   TooltipContent,
@@ -114,7 +115,7 @@ export function ChatMessage({ message }: ChatMessageProps) {
 
   return (
     <div className="flex gap-3 my-[18px]">
-      <div className="orb orb-sm" />
+      <ThinkingEmoji size="sm" motion="none" />
       <div className="flex-1 min-w-0">
         {message.isError ? (
           <p className="text-sm text-[#ff8f8f]">{message.content}</p>

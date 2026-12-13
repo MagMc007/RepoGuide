@@ -2,6 +2,8 @@
 
 import { useRef, useState, type FormEvent } from "react";
 import { ArrowUp } from "lucide-react";
+import { ThinkingEmoji } from "@/components/ui/thinking-emoji";
+import { brandFont } from "@/lib/brand-font";
 import { useIngestRepositoryMutation } from "@/features/repository/repository-api";
 import {
   completeIndexing,
@@ -96,13 +98,15 @@ export function RepositoryInput() {
   return (
     <section className="flex-1 min-h-0 flex flex-col overflow-y-auto">
       <div className="m-auto w-full max-w-[660px] p-6 sm:p-8 text-center">
-        <div className="mx-auto mb-7 size-[180px] sm:size-[224px] flex items-center justify-center">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/thinking-emoji.png"
-            alt="Thinking RepoGuide mascot"
-            className="w-full h-full object-contain select-none pointer-events-none rg-emoji-think drop-shadow-[0_18px_38px_rgba(255,190,40,0.22)]"
-          />
+        <ThinkingEmoji size="lg" motion="idle" />
+
+        <div
+          className={`${brandFont.className} mb-2 text-[40px] sm:text-[52px] leading-none tracking-[-0.01em] select-none`}
+          style={{ textShadow: "0 2px 8px rgba(0, 0, 0, 0.45)" }}
+          aria-label="RepoGuide"
+        >
+          <span className="text-white">Repo</span>
+          <span className="text-[#1a7bf0] italic">Guide</span>
         </div>
 
         <h1 className="text-[26px] sm:text-[34px] leading-[1.2] font-bold tracking-[-0.015em] mb-3 text-[#f2f5f8]">

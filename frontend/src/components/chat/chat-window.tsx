@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { ThinkingEmoji } from "@/components/ui/thinking-emoji";
 import { useAskQuestionMutation } from "@/features/chat/chat-api";
 import {
   addAssistantMessage,
@@ -87,7 +88,7 @@ export function ChatWindow() {
         <div className="max-w-[780px] mx-auto">
           {messages.length === 0 && !isSending && (
             <div className="text-center pt-5 pb-2">
-              <div className="orb orb-mid" />
+              <ThinkingEmoji size="md" motion="idle" />
               <h1 className="text-[26px] sm:text-[30px] leading-[1.2] font-bold tracking-[-0.01em] mb-2.5 text-[#f2f5f8]">
                 <span className="block text-[20px] font-semibold text-[#5d6877]">
                   Ready when you are
@@ -109,7 +110,7 @@ export function ChatWindow() {
 
             {isSending && (
               <div className="flex gap-3 my-[18px]">
-                <div className="orb orb-sm orb-busy" />
+                <ThinkingEmoji size="sm" motion="busy" />
                 <div className="flex-1 min-w-0">
                   <span className="rg-dots" aria-label="Generating answer">
                     <i />

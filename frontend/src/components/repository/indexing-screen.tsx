@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ThinkingEmoji } from "@/components/ui/thinking-emoji";
 import { useIngestRepositoryMutation } from "@/features/repository/repository-api";
 import { useAppSelector } from "@/store/store";
 import { IndexingSteps, type IndexingStepItem } from "./indexing-steps";
@@ -58,7 +59,7 @@ export function IndexingScreen() {
   return (
     <section className="flex-1 min-h-0 flex flex-col overflow-y-auto">
       <div className="m-auto w-full max-w-[660px] p-6 sm:p-8 text-center">
-        <div className="orb orb-busy" />
+        <ThinkingEmoji size="lg" motion="busy" />
         <h1 className="text-[26px] sm:text-[34px] leading-[1.2] font-bold tracking-[-0.015em] mb-3 text-[#f2f5f8]">
           Setting up {fullName || "repository"}
         </h1>

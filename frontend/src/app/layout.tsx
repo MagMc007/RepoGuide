@@ -19,6 +19,10 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "RepoGuide",
   description: "AI-powered GitHub repository knowledge assistant.",
+  icons: {
+    icon: "/images/thinking-emoji.png",
+    apple: "/images/thinking-emoji.png",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

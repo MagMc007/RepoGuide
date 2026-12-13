@@ -293,14 +293,21 @@
   .rg-dots i {
     animation: none;
   }
-  .rg-emoji-think {
+  .rg-emoji-think,
+  .rg-emoji-think-busy {
     animation: none;
   }
 }
 
-/* Smooth left-right thinking motion for home page emoji */
+/* Smooth left-right thinking motion for emoji mascot */
 .rg-emoji-think {
   animation: rg-think-sway 4.8s ease-in-out infinite;
+  transform-origin: center 65%;
+  will-change: transform;
+}
+
+.rg-emoji-think-busy {
+  animation: rg-think-sway 1.6s ease-in-out infinite;
   transform-origin: center 65%;
   will-change: transform;
 }
