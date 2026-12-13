@@ -163,6 +163,7 @@ class GitHubService:
         owner: str,
         repo: str,
         file: dict,
+        branch: str,
         semaphore: asyncio.Semaphore,
     ) -> RepositoryFile:
 
@@ -185,7 +186,7 @@ class GitHubService:
 
             return RepositoryFile(
                 path=file["path"],
-                url=f"https://github.com/{owner}/{repo}/blob/{file['sha']}",
+                url=f"https://github.com/{owner}/{repo}/blob/{branch}/{file['path']}",
                 content=content,
                 sha=file["sha"],
             )
@@ -278,6 +279,7 @@ class GitHubService:
                         reference.owner,
                         reference.name,
                         file,
+                        repository.default_branch,
                         semaphore,
                     )
                     for file in files
