@@ -6,6 +6,7 @@ from app.api.dependencies import get_repository_service
 from app.schemas.repository import (
     RepositoryIngestRequest,
     RepositoryIngestResponse,
+    RepositoryDeleteResponse
 )
 from app.services.repository_services import RepositoryService
 
@@ -52,4 +53,24 @@ async def ingest_repository(
         raise HTTPException(
             status_code=502,
             detail="Could not connect to GitHub.",
+        )
+
+
+@router.delete(
+    "/{owner}/{name}",
+    response_model=RepositoryDeleteResponse,
+)
+async def delete_repository(
+    owner: str,
+    name: str,
+    service: RepositoryService = Depends(get_repository_service),
+):
+    try:
+        result = await service.delete_repository(owner, name)
+        return RepositoryDeleteResponse(**result)
+
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=400,
+            detail=str(exc),
         )

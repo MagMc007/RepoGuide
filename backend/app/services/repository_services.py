@@ -39,9 +39,6 @@ class RepositoryService:
                 "No document chunks were generated."
             )
 
-        # 4. Replace existing indexed data for this repository
-        await self.vector_store.delete_repository(repository_name)
-
         # 5. Store chunks and their embeddings in Qdrant
         await self.vector_store.add_documents(chunks)
 
@@ -51,4 +48,15 @@ class RepositoryService:
             "files_processed": len(repository.files),
             "issues_processed": len(repository.issues),
             "chunks_created": len(chunks),
+        }
+
+
+    async def delete_repository(self, owner: str, name: str) -> dict:
+        repository_name = f"{owner}/{name}"
+
+        await self.vector_store.delete_repository(repository_name)
+
+        return {
+            "repository": repository_name,
+            "status": "deleted",
         }

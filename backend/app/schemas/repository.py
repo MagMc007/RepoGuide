@@ -54,3 +54,8 @@ class RepositoryIngestResponse(BaseModel):
     files_processed: int
     issues_processed: int
     chunks_created: int
+
+
+class RepositoryDeleteResponse(BaseModel):
+    repository: str
+    status: str
