@@ -113,8 +113,8 @@ export function RepositoryInput() {
           Which repo do you want to explore?
         </h1>
         <p className="text-[#8a96a5] text-[15px] leading-[1.55] mx-auto mb-7 max-w-[480px]">
-          Paste a public GitHub repository. RepoGuide reads its files so you can
-          ask questions about the code.
+          Paste a public GitHub repository URL. RepoGuide reads its files so you can
+          ask questions about the Repository.
         </p>
 
         <form className="rg-box" onSubmit={handleSubmit}>
