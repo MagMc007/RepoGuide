@@ -20,8 +20,9 @@ export const metadata: Metadata = {
   title: "RepoGuide",
   description: "AI-powered GitHub repository knowledge assistant.",
   icons: {
-    icon: "/images/thinking-emoji.png",
-    apple: "/images/thinking-emoji.png",
+    icon: [{ url: "/images/thinking-emoji.webp", type: "image/webp" }],
+    shortcut: "/images/thinking-emoji.webp",
+    apple: "/images/thinking-emoji.webp",
   },
 };
 

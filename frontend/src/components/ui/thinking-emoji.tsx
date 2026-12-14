@@ -36,7 +36,7 @@ export function ThinkingEmoji({
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/thinking-emoji.png"
+        src="/images/thinking-emoji.webp"
         alt="RepoGuide thinking mascot"
         className={cn(
           "w-full h-full object-contain select-none pointer-events-none",
