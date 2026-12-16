@@ -1,0 +1,107 @@
+{
+  "name": "RepoGuide Evaluation Data Set",
+  "Repo": "https://github.com/MagMc007/myRag",
+  "questions": [
+    {
+      "id": 1,
+      "question": "What is the system prompt used in this repository?",
+      "relevant_sources": ["src/chat.py"]
+    },
+    {
+      "id": 2,
+      "question": "What instructions does SYSTEM_PROMPT give the assistant about using context, handling missing answers, and citing chunks?",
+      "relevant_sources": ["src/chat.py"]
+    },
+    {
+      "id": 3,
+      "question": "What does the embed_texts function return?",
+      "relevant_sources": ["src/embedder.py"]
+    },
+    {
+      "id": 4,
+      "question": "What embedding model does the code use?",
+      "relevant_sources": ["src/embedder.py"]
+    },
+    {
+      "id": 5,
+      "question": "What happens to embeddings in the embed_texts function?",
+      "relevant_sources": ["src/embedder.py"]
+    },
+    {
+      "id": 6,
+      "question": "What shape and data type does embed_query return?",
+      "relevant_sources": ["src/embedder.py"]
+    },
+
+    {
+      "id": 7,
+      "question": "How does load_document handle a missing file, and how does it decode the file contents?",
+      "relevant_sources": ["src/ingest.py"]
+    },
+    {
+      "id": 8,
+      "question": "What text normalization and whitespace cleanup does clean_text perform?",
+      "relevant_sources": ["src/ingest.py"]
+    },
+    {
+      "id": 9,
+      "question": "What are the default chunk size and overlap used by chunk_text, and how does it avoid cutting a chunk mid-word?",
+      "relevant_sources": ["src/ingest.py"]
+    },
+    {
+      "id": 10,
+      "question": "What metadata fields are stored for each chunk created by chunk_text?",
+      "relevant_sources": ["src/ingest.py"]
+    },
+    {
+      "id": 11,
+      "question": "Which FAISS index type and distance metric does build_and_store use, and how does it determine the vector dimension?",
+      "relevant_sources": ["src/ingest.py"]
+    },
+    {
+      "id": 12,
+      "question": "What steps does run_ingestion perform, in order, and what value does it return?",
+      "relevant_sources": ["src/ingest.py"]
+    },
+    {
+      "id": 13,
+      "question": "How does Retriever initialize and load the FAISS index and chunk data?",
+      "relevant_sources": ["src/retriever.py"]
+    },
+    {
+      "id": 14,
+      "question": "How are PROJECT_ROOT and STORAGE_DIR determined?",
+      "relevant_sources": ["src/retriever.py"]
+    },
+    {
+      "id": 15,
+      "question": "What is the default value of k in search, and how are the search results obtained from the FAISS index?",
+      "relevant_sources": ["src/retriever.py"]
+    },
+    {
+      "id": 16,
+      "question": "How does search handle FAISS results with an ID of -1?",
+      "relevant_sources": ["src/retriever.py"]
+    },
+    {
+      "id": 17,
+      "question": "What fields does search include in each returned result, and how are the distance and ID values converted?",
+      "relevant_sources": ["src/retriever.py"]
+    },
+    {
+      "id": 18,
+      "question": "What does answer return, and how does render_answer display sources and optional debug details?",
+      "relevant_sources": ["src/chat.py"]
+    },
+    {
+      "id": 19,
+      "question": "How are the OpenRouter base URL, API key, and model name configured, including their defaults?",
+      "relevant_sources": ["src/chat.py"]
+    },
+    {
+      "id": 20,
+      "question": "How does get_llm_client create and cache the OpenAI client?",
+      "relevant_sources": ["src/chat.py"]
+    }
+  ]
+}
