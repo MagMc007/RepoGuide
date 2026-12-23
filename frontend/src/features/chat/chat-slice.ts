@@ -40,6 +40,43 @@ const chatSlice = createSlice({
       };
       state.messages.push(msg);
     },
+    startAssistantMessage(state, action: PayloadAction<{ id: string }>) {
+      const msg: ChatMessage = {
+        id: action.payload.id,
+        role: "assistant",
+        content: "",
+        createdAt: Date.now(),
+      };
+      state.messages.push(msg);
+    },
+    appendAssistantChunk(
+      state,
+      action: PayloadAction<{ id: string; chunk: string }>
+    ) {
+      const msg = state.messages.find((m) => m.id === action.payload.id);
+      if (msg) {
+        msg.content += action.payload.chunk;
+      }
+    },
+    setAssistantSources(
+      state,
+      action: PayloadAction<{ id: string; sources: SourceReference[] }>
+    ) {
+      const msg = state.messages.find((m) => m.id === action.payload.id);
+      if (msg) {
+        msg.sources = action.payload.sources;
+      }
+    },
+    failAssistantMessage(
+      state,
+      action: PayloadAction<{ id: string; error: string }>
+    ) {
+      const msg = state.messages.find((m) => m.id === action.payload.id);
+      if (msg) {
+        msg.content = action.payload.error;
+        msg.isError = true;
+      }
+    },
     addErrorMessage(state, action: PayloadAction<string>) {
       const msg: ChatMessage = {
         id: createMessageId(),
@@ -67,6 +104,10 @@ const chatSlice = createSlice({
 export const {
   addUserMessage,
   addAssistantMessage,
+  startAssistantMessage,
+  appendAssistantChunk,
+  setAssistantSources,
+  failAssistantMessage,
   addErrorMessage,
   setSending,
   setDraft,
