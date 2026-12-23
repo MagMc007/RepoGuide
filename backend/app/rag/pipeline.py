@@ -1,3 +1,4 @@
+import json
 from collections.abc import AsyncIterator
 
 from app.rag.vector_store import QdrantService
@@ -75,14 +76,13 @@ class RAGPipeline:
                 question=question,
                 documents=documents,
             ):
-                yield chunk
+                yield json.dumps({"type": "chunk", "data": chunk}) + "\n"
 
-            # append sources at the end of the markdown stream
             if sources:
-                yield "\n\n---\n**Sources:**\n"
-                for s in sources:
-                    yield f"- [{s.id}] [{s.file}]({s.url})\n"
-
+                yield json.dumps({
+                    "type": "sources",
+                    "data": [s.model_dump() for s in sources],
+                }) + "\n"
         return event_stream()
         
 

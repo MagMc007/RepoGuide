@@ -30,8 +30,8 @@ class QdrantService:
         self.embedding_service = EmbeddingService()
 
 
-    """ Connects to the qdrant cloud cluster and creates a collection """
-    async def connect(self):
+    """ Connects to the qdrant cloud cluster and ensures collection is created """
+    async def ensure_collection(self):
         exists = await self.client.collection_exists(
             collection_name=self.COLLECTION_NAME
         )
@@ -45,13 +45,16 @@ class QdrantService:
                 ),
             )
 
-        # indexing based on the repository name
-        await self.client.create_payload_index(
-            collection_name=self.COLLECTION_NAME,
-            field_name="repository",
-            field_schema=PayloadSchemaType.KEYWORD,
-            wait=True
-        )
+            # indexing based on the repository name
+            await self.client.create_payload_index(
+                collection_name=self.COLLECTION_NAME,
+                field_name="repository",
+                field_schema=PayloadSchemaType.KEYWORD,
+                wait=True,
+            )
+
+    async def connect(self):
+        await self.ensure_collection()
 
             
     """ adds embeddings into the cluster collection """
@@ -95,6 +98,9 @@ class QdrantService:
                     payload=payload,
                 )
             )
+
+        # ensure collection exists, if not create it
+        await self.ensure_collection()
 
         await self.client.upsert(
             collection_name=self.COLLECTION_NAME,

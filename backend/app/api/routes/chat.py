@@ -28,7 +28,7 @@ async def chat(
             repository=payload.repository.strip(),
         )
 
-        return StreamingResponse(response, media_type="text/markdown")
+        return StreamingResponse(response, media_type="text/x-ndjson")
 
     except ValueError as exc:
         raise HTTPException(
