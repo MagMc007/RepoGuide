@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 
 from app.api.dependencies import get_rag_pipeline
 from app.rag.pipeline import RAGPipeline
@@ -21,12 +22,13 @@ async def chat(
 ):
 
     try:
+        # take the streaming response and return it
         response = await pipeline.ask(
             question=payload.question,
             repository=payload.repository.strip(),
         )
 
-        return response
+        return StreamingResponse(response, media_type="text/markdown")
 
     except ValueError as exc:
         raise HTTPException(
