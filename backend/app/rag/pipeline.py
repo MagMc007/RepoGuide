@@ -53,13 +53,6 @@ class RAGPipeline:
             for document, score in results
         ]
 
-        # 3. Generate an answer
-        # not awaitable as it is yielded
-        answer = self.generator.generate(
-            question=question,
-            documents=documents,
-        )
-
         # 4. Build source references
         sources = [
             SourceReference(
@@ -84,7 +77,7 @@ class RAGPipeline:
             ):
                 yield chunk
 
-            # Optional: append sources at the end of the markdown stream
+            # append sources at the end of the markdown stream
             if sources:
                 yield "\n\n---\n**Sources:**\n"
                 for s in sources:
