@@ -73,6 +73,15 @@ const repositorySlice = createSlice({
     resetRepository() {
       return initialState;
     },
+    hydrateRepository(_state, action: PayloadAction<RepositoryState>) {
+      const saved = action.payload;
+      return {
+        ...initialState,
+        ...saved,
+        view: saved.view === "indexing" ? "connect" : saved.view,
+        error: null,
+      };
+    },
   },
 });
 
@@ -84,6 +93,7 @@ export const {
   failIndexing,
   addDiscoveredFiles,
   resetRepository,
+  hydrateRepository,
 } = repositorySlice.actions;
 
 export default repositorySlice.reducer;

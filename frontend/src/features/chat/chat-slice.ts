@@ -98,6 +98,13 @@ const chatSlice = createSlice({
       state.isSending = false;
       state.draft = "";
     },
+    hydrateChat(_state, action: PayloadAction<ChatState>) {
+      return {
+        ...initialState,
+        ...action.payload,
+        isSending: false,
+      };
+    },
   },
 });
 
@@ -112,6 +119,7 @@ export const {
   setSending,
   setDraft,
   clearChat,
+  hydrateChat,
 } = chatSlice.actions;
 
 export default chatSlice.reducer;
