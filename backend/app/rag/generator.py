@@ -1,6 +1,7 @@
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.documents import Document
+from collections.abc import AsyncIterator
 
 from app.core.config import settings
 
@@ -52,13 +53,15 @@ class AnswerGenerator:
         self,
         question: str,
         documents: list[Document],
-    ) -> str:
+    ) -> AsyncIterator[str]:
 
         if not documents:
-            return (
+            yield (
                 "I couldn't find relevant information "
                 "in this repository to answer your question."
             )
+
+            return
 
         context_parts = []
 
