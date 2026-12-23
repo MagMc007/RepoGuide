@@ -15,6 +15,7 @@ class AnswerGenerator:
             base_url="https://openrouter.ai/api/v1",
             temperature=0.2,
             max_tokens=1500,
+            streaming=True
         )
 
         self.prompt = ChatPromptTemplate.from_messages([
@@ -78,9 +79,11 @@ class AnswerGenerator:
 
         chain = self.prompt | self.llm
 
-        response = await chain.ainvoke({
+        # instead of invoking make it stream
+        # diconnect only when stream finishes
+        async for chunk in chain.astream({
             "context": context,
             "question": question,
-        })
-
-        return response.content
+        }):
+            if chunk.content:
+                yield chunk.content
