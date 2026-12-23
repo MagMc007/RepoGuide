@@ -32,14 +32,15 @@ async def main():
         ),
     ]
 
-    answer = await generator.generate(
-        question="How does Flask handle session authentication?",
-        documents=documents,
-    )
+    question="How does Flask handle session authentication?"
+    documents=documents
 
     print("\nGenerated answer:\n")
-    print(answer)
+    
+    async for chunk in generator.generate(question, documents):
+        print(chunk, end="", flush=True)
 
+    
 
 if __name__ == "__main__":
     asyncio.run(main())

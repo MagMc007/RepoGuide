@@ -1,6 +1,7 @@
 from langchain_openai import ChatOpenAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.documents import Document
+from collections.abc import AsyncIterator
 
 from app.core.config import settings
 
@@ -15,6 +16,7 @@ class AnswerGenerator:
             base_url="https://openrouter.ai/api/v1",
             temperature=0.2,
             max_tokens=1500,
+            streaming=True
         )
 
         self.prompt = ChatPromptTemplate.from_messages([
@@ -51,13 +53,15 @@ class AnswerGenerator:
         self,
         question: str,
         documents: list[Document],
-    ) -> str:
+    ) -> AsyncIterator[str]:
 
         if not documents:
-            return (
+            yield (
                 "I couldn't find relevant information "
                 "in this repository to answer your question."
             )
+
+            return
 
         context_parts = []
 
@@ -78,9 +82,11 @@ class AnswerGenerator:
 
         chain = self.prompt | self.llm
 
-        response = await chain.ainvoke({
+        # instead of invoking make it stream
+        # diconnect only when stream finishes
+        async for chunk in chain.astream({
             "context": context,
             "question": question,
-        })
-
-        return response.content
+        }):
+            if chunk.content:
+                yield chunk.content

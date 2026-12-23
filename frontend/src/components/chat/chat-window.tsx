@@ -2,13 +2,15 @@
 
 import { useEffect, useRef } from "react";
 import { ThinkingEmoji } from "@/components/ui/thinking-emoji";
-import { useAskQuestionMutation } from "@/features/chat/chat-api";
+import { streamChat } from "@/features/chat/chat-api";
 import {
-  addAssistantMessage,
-  addErrorMessage,
   addUserMessage,
+  appendAssistantChunk,
+  failAssistantMessage,
+  setAssistantSources,
   setDraft,
   setSending,
+  startAssistantMessage,
 } from "@/features/chat/chat-slice";
 import { addDiscoveredFiles } from "@/features/repository/repository-slice";
 import { useAppDispatch, useAppSelector } from "@/store/store";
@@ -17,14 +19,16 @@ import { ChatInput } from "./chat-input";
 import { ChatMessage } from "./chat-message";
 import { SuggestedQuestions } from "./suggested-questions";
 
+function createAssistantMessageId(): string {
+  if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+    return crypto.randomUUID();
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
 function getErrorMessage(err: unknown): string {
-  if (
-    typeof err === "object" &&
-    err !== null &&
-    "data" in err &&
-    typeof (err as { data?: { detail?: unknown } }).data?.detail === "string"
-  ) {
-    return (err as { data: { detail: string } }).data.detail;
+  if (err instanceof Error && err.message.trim()) {
+    return err.message;
   }
   return "Something went wrong while reading the repo. Send your question again.";
 }
@@ -33,49 +37,81 @@ export function ChatWindow() {
   const dispatch = useAppDispatch();
   const { fullName } = useAppSelector((state) => state.repository);
   const { messages, isSending } = useAppSelector((state) => state.chat);
-  const [askQuestion] = useAskQuestionMutation();
   const feedRef = useRef<HTMLDivElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+
+  useEffect(() => {
+    return () => {
+      abortControllerRef.current?.abort();
+    };
+  }, [fullName]);
 
   useEffect(() => {
     const el = feedRef.current;
     if (!el) return;
     el.scrollTop = el.scrollHeight;
-  }, [messages.length, isSending]);
+  }, [messages, isSending]);
 
   async function handleSend(rawQuestion: string) {
     const question = rawQuestion.trim();
     if (!question || isSending || !fullName) return;
 
+    abortControllerRef.current?.abort();
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+
+    const assistantId = createAssistantMessageId();
+
     dispatch(addUserMessage(question));
     dispatch(setDraft(""));
     dispatch(setSending(true));
+    dispatch(startAssistantMessage({ id: assistantId }));
 
     try {
-      const response = await askQuestion({
-        repository: fullName,
-        question,
-      }).unwrap();
-
+      await streamChat({
+        payload: {
+          repository: fullName,
+          question,
+        },
+        signal: controller.signal,
+        onSources: (sources) => {
+          dispatch(setAssistantSources({ id: assistantId, sources }));
+          if (sources.length > 0) {
+            dispatch(
+              addDiscoveredFiles(
+                sources.map((s) => ({ file: s.file, url: s.url }))
+              )
+            );
+          }
+        },
+        onChunk: (chunk) => {
+          dispatch(appendAssistantChunk({ id: assistantId, chunk }));
+        },
+      });
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") {
+        return;
+      }
       dispatch(
-        addAssistantMessage({
-          content: response.answer,
-          sources: response.sources,
+        failAssistantMessage({
+          id: assistantId,
+          error: getErrorMessage(err),
         })
       );
-
-      if (response.sources.length > 0) {
-        dispatch(
-          addDiscoveredFiles(
-            response.sources.map((s) => ({ file: s.file, url: s.url }))
-          )
-        );
-      }
-    } catch (err) {
-      dispatch(addErrorMessage(getErrorMessage(err)));
     } finally {
+      if (abortControllerRef.current === controller) {
+        abortControllerRef.current = null;
+      }
       dispatch(setSending(false));
     }
   }
+
+  const lastMessage = messages[messages.length - 1];
+  const showPendingDots =
+    isSending &&
+    (!lastMessage ||
+      lastMessage.role !== "assistant" ||
+      (!lastMessage.isError && lastMessage.content.length === 0));
 
   return (
     <section className="flex-1 min-h-0 flex flex-col">
@@ -104,11 +140,19 @@ export function ChatWindow() {
           )}
 
           <div>
-            {messages.map((message) => (
-              <ChatMessage key={message.id} message={message} />
-            ))}
+            {messages.map((message) => {
+              if (
+                isSending &&
+                message.role === "assistant" &&
+                !message.isError &&
+                message.content.length === 0
+              ) {
+                return null;
+              }
+              return <ChatMessage key={message.id} message={message} />;
+            })}
 
-            {isSending && (
+            {showPendingDots && (
               <div className="flex gap-3 my-[18px]">
                 <ThinkingEmoji size="sm" motion="busy" />
                 <div className="flex-1 min-w-0">

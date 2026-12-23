@@ -30,3 +30,8 @@ export interface ChatState {
   draft: string;
 }
 
+export type ChatStreamEvent =
+  | { type: "sources"; data: SourceReference[] }
+  | { type: "chunk"; data: string }
+  | { type: "error"; data: string };
+

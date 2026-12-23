@@ -1,3 +1,6 @@
+import json
+from collections.abc import AsyncIterator
+
 from app.rag.vector_store import QdrantService
 from app.rag.retriever import RetrieverService
 from app.rag.generator import AnswerGenerator
@@ -29,7 +32,7 @@ class RAGPipeline:
         repository: str,
         top_k: int = 5,
         score_threshold: float = 0.35,
-    ) -> AnswerResponse:
+    ) -> AsyncIterator[str]:
 
         if not question.strip():
             raise ValueError("Question cannot be empty.")
@@ -51,12 +54,6 @@ class RAGPipeline:
             for document, score in results
         ]
 
-        # 3. Generate an answer
-        answer = await self.generator.generate(
-            question=question,
-            documents=documents,
-        )
-
         # 4. Build source references
         sources = [
             SourceReference(
@@ -72,11 +69,22 @@ class RAGPipeline:
             )
         ]
 
-        # 5. Return structured response
-        return AnswerResponse(
-            answer=answer,
-            sources=sources,
-        )
+
+        # return the streamed event
+        async def event_stream() -> AsyncIterator[str]:
+            async for chunk in self.generator.generate(
+                question=question,
+                documents=documents,
+            ):
+                yield json.dumps({"type": "chunk", "data": chunk}) + "\n"
+
+            if sources:
+                yield json.dumps({
+                    "type": "sources",
+                    "data": [s.model_dump() for s in sources],
+                }) + "\n"
+        return event_stream()
+        
 
     async def close(self):
         await self.vector_store.close()
